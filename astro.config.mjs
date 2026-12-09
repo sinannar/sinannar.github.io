@@ -9,6 +9,10 @@ export default defineConfig({
   base: '/',
   outDir: 'dist',
   integrations: [mdx(), sitemap()],
+  redirects: {
+    '/workshops': '/resources/?type=workshop',
+    '/workshops/[...slug]': '/resources/[...slug]',
+  },
   markdown: {
     shikiConfig: {
       themes: {

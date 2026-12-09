@@ -1,0 +1,177 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	resource: CollectionEntry<'resources'>;
+}
+
+const { resource } = Astro.props;
+const { title, description, event, year, types, url, links, preview, tags } = resource.data;
+
+const detailHref = resource.body?.trim() ? `/resources/${resource.id}/` : undefined;
+const titleHref = detailHref ?? url;
+const isWorkshop = types.includes('workshop');
+const previewCta = isWorkshop ? 'open guide ↗' : 'open deck ↗';
+const displayUrl = (() => {
+	const parsed = new URL(url);
+	return `${parsed.host}${parsed.pathname}`.replace(/\/$/, '');
+})();
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<li data-types={types.join(' ')}>
+	<article class="terminal resource-card">
+		<div class="terminal-bar">
+			<span class="terminal-dots" aria-hidden="true">
+				<span class="terminal-dot red"></span>
+				<span class="terminal-dot yellow"></span>
+				<span class="terminal-dot green"></span>
+			</span>
+			<span class="address">{displayUrl}</span>
+			<span class="chip">{year}</span>
+		</div>
+		{preview && (
+			<a class="preview" href={url} {...external} tabindex="-1" aria-hidden="true">
+				<img src={preview} alt="" loading="lazy" width="960" height="540" />
+				<span class="preview-cta mono">{previewCta}</span>
+			</a>
+		)}
+		<div class="terminal-body">
+			<p class="event eyebrow">{event}</p>
+			<h3>
+				<a href={titleHref} {...(detailHref ? {} : external)}>{title}</a>
+			</h3>
+			<p class="muted">{description}</p>
+			<div class="chip-row">
+				<ul class="types" aria-label="Resource types">
+					{types.map((type) => <li class={`chip type type-${type}`}>{type}</li>)}
+				</ul>
+				<ul class="tags" aria-label="Topics">
+					{tags.map((tag) => <li class="chip">{tag}</li>)}
+				</ul>
+			</div>
+			<p class="links">
+				{detailHref && <a class="mono" href={detailHref}>view {isWorkshop ? 'workshop' : 'details'} →</a>}
+				{links.map((link) => (
+					<a class="mono" href={link.href} {...external}>{link.label} ↗</a>
+				))}
+			</p>
+		</div>
+	</article>
+</li>
+
+<style>
+	li { margin: 0; min-width: 0; }
+	.resource-card {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		transition: transform 160ms ease, border-color 160ms ease;
+	}
+	.resource-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+	.resource-card .terminal-body { flex: 1; display: flex; flex-direction: column; }
+	.terminal-bar { flex-wrap: nowrap; }
+	.terminal-dots { margin-right: 0.25rem; flex-shrink: 0; }
+	.address {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		padding: 0.15rem 0.6rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+	}
+	.preview {
+		position: relative;
+		display: block;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background: #05070d;
+		border-bottom: 1px solid var(--border);
+	}
+	.preview img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 400ms ease;
+	}
+	.preview-cta {
+		position: absolute;
+		right: 0.75rem;
+		bottom: 0.75rem;
+		padding: 0.3rem 0.7rem;
+		font-size: 0.8rem;
+		color: #fff;
+		background: rgba(0, 0, 0, 0.6);
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		border-radius: 999px;
+		opacity: 0;
+		transform: translateY(4px);
+		transition: opacity 160ms ease, transform 160ms ease;
+	}
+	.resource-card:hover .preview img { transform: scale(1.04); }
+	.resource-card:hover .preview-cta { opacity: 1; transform: none; }
+	.event { margin: 0 0 0.35rem; }
+	h3 { font-size: 1.3rem; margin-top: 0; }
+	.chip-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		margin-bottom: 1rem;
+	}
+	.types,
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.types > li,
+	.tags > li { margin: 0; }
+	.type {
+		--type-color: var(--accent);
+		gap: 0.4rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--type-color);
+		background: color-mix(in srgb, var(--type-color) 12%, transparent);
+		border-color: color-mix(in srgb, var(--type-color) 45%, transparent);
+	}
+	.type::before {
+		content: '';
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: var(--type-color);
+	}
+	.type-workshop { --type-color: #ea580c; }
+	.type-slides { --type-color: #2563eb; }
+	.type-recap { --type-color: #9333ea; }
+	.type-template { --type-color: #059669; }
+	:global(:root[data-theme='dark']) .type-workshop,
+	:global(:root[data-theme='matrix']) .type-workshop { --type-color: #fb923c; }
+	:global(:root[data-theme='dark']) .type-slides,
+	:global(:root[data-theme='matrix']) .type-slides { --type-color: #60a5fa; }
+	:global(:root[data-theme='dark']) .type-recap,
+	:global(:root[data-theme='matrix']) .type-recap { --type-color: #c084fc; }
+	:global(:root[data-theme='dark']) .type-template,
+	:global(:root[data-theme='matrix']) .type-template { --type-color: #34d399; }
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+		margin-top: auto;
+		margin-bottom: 0;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.resource-card, .preview img, .preview-cta { transition: none; }
+		.resource-card:hover, .resource-card:hover .preview img { transform: none; }
+	}
+</style>

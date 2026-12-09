@@ -31,15 +31,20 @@ const opensource = defineCollection({
 	}),
 });
 
-const workshops = defineCollection({
-	loader: glob({ base: './src/content/workshops', pattern: '**/*.{md,mdx}' }),
+const resources = defineCollection({
+	loader: glob({ base: './src/content/resources', pattern: '**/*.{md,mdx}' }),
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
 		event: z.string(),
 		year: z.number().int(),
+		types: z.array(z.enum(['workshop', 'slides', 'recap', 'template'])).min(1),
+		url: z.string().url(),
+		links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
+		preview: z.string().optional(),
 		tags: z.array(z.string()).default([]),
+		order: z.number().optional(),
 	}),
 });
 
-export const collections = { blog, opensource, workshops };
+export const collections = { blog, opensource, resources };

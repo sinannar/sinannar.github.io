@@ -1,0 +1,141 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import { SITE_TITLE } from '../../consts';
+import { getCollection } from 'astro:content';
+
+const resources = (await getCollection('resources')).sort(
+	(a, b) =>
+		b.data.year - a.data.year ||
+		(a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
+		a.data.title.localeCompare(b.data.title),
+);
+
+const filters = [
+	{ type: 'all', label: 'all' },
+	{ type: 'workshop', label: 'workshops' },
+	{ type: 'slides', label: 'slides' },
+	{ type: 'recap', label: 'recaps' },
+	{ type: 'template', label: 'templates' },
+]
+	.map((filter) => ({
+		...filter,
+		count:
+			filter.type === 'all'
+				? resources.length
+				: resources.filter((r) => (r.data.types as string[]).includes(filter.type)).length,
+	}))
+	.filter((filter) => filter.count > 0);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`Resources | ${SITE_TITLE}`}
+			description="Workshops, slide decks, recaps, and templates by Sinan Nar to learn from and reuse."
+		/>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="section">
+				<p class="eyebrow">~/resources $ ls -1</p>
+				<h1>Resources</h1>
+				<p class="muted">Workshops, slide decks, conference recaps, and templates to learn from, reuse, and remix.</p>
+				<div class="filters" role="group" aria-label="Filter resources by type" hidden>
+					{filters.map((filter) => (
+						<button type="button" class="filter mono" data-filter={filter.type} aria-pressed={filter.type === 'all' ? 'true' : 'false'}>
+							{filter.label} <span class="count">{filter.count}</span>
+						</button>
+					))}
+				</div>
+				<ul class="resources" id="resourceList">
+					{resources.map((resource) => <ResourceCard resource={resource} />)}
+				</ul>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script>
+	const filterBar = document.querySelector<HTMLElement>('.filters');
+	const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter'));
+	const items = Array.from(document.querySelectorAll<HTMLElement>('#resourceList > li'));
+	const valid = new Set(buttons.map((button) => button.dataset.filter));
+
+	function apply(type: string, updateUrl: boolean) {
+		for (const button of buttons) {
+			button.setAttribute('aria-pressed', String(button.dataset.filter === type));
+		}
+		for (const item of items) {
+			item.hidden = type !== 'all' && !(item.dataset.types ?? '').split(' ').includes(type);
+		}
+		if (updateUrl) {
+			const url = new URL(window.location.href);
+			if (type === 'all') url.searchParams.delete('type');
+			else url.searchParams.set('type', type);
+			history.replaceState(null, '', url);
+		}
+	}
+
+	if (filterBar) {
+		filterBar.hidden = false;
+		for (const button of buttons) {
+			button.addEventListener('click', () => apply(button.dataset.filter ?? 'all', true));
+		}
+		const initial = new URLSearchParams(window.location.search).get('type');
+		apply(initial && valid.has(initial) ? initial : 'all', false);
+	}
+</script>
+
+<style>
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1.75rem;
+	}
+	.filters[hidden] { display: none; }
+	.filter {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.35rem 0.8rem;
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		cursor: pointer;
+		transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+	}
+	.filter:hover { color: var(--text); border-color: var(--accent); }
+	.filter[aria-pressed='true'] {
+		color: var(--accent);
+		background: var(--accent-soft);
+		border-color: var(--accent);
+	}
+	.count {
+		font-size: 0.75rem;
+		padding: 0 0.4rem;
+		border-radius: 999px;
+		background: var(--surface-2);
+		color: var(--text-muted);
+	}
+	.resources {
+		list-style: none;
+		padding: 0;
+		margin: 1.5rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+	.resources > :global(li[hidden]) { display: none; }
+	@media (max-width: 720px) {
+		.resources { grid-template-columns: 1fr; }
+	}
+</style>

@@ -3,7 +3,16 @@ title: "Agentic App Development with Aspire"
 description: "Build SupportHub, a distributed customer-support application, with GitHub Copilot, .NET, and Aspire using a research, plan, implement, and review workflow."
 event: "Agentic Engineering Day"
 year: 2026
+types: ["workshop", "slides", "template"]
+url: "https://sinannar.github.io/agenticengineeringday2026-workshop/"
+links:
+  - label: "guide"
+    href: "https://sinannar.github.io/agenticengineeringday2026-workshop/"
+  - label: "starter template"
+    href: "https://github.com/sinannar/agenticengineeringday2026-template"
+preview: "/resources/agentic-engineering-day-2026.jpg"
 tags: ["Agentic Engineering", "GitHub Copilot", ".NET", "Aspire"]
+order: 1
 ---
 
 ## Agentic Engineering Day 2026

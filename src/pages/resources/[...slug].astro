@@ -1,0 +1,41 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+
+export async function getStaticPaths() {
+	const resources = await getCollection('resources', (resource) => Boolean(resource.body?.trim()));
+	return resources.map((resource) => ({
+		params: { slug: resource.id },
+		props: { resource },
+	}));
+}
+
+type Props = { resource: CollectionEntry<'resources'> };
+const { resource } = Astro.props;
+const { Content } = await render(resource);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${resource.data.title} | Resources | ${SITE_TITLE}`} description={resource.data.description} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<article class="prose section">
+				<p><a class="mono" href="/resources/">← all resources</a></p>
+				<header>
+					<p class="eyebrow">{resource.data.event} <span class="chip">{resource.data.year}</span></p>
+					<h1>{resource.data.title}</h1>
+					<p class="muted">{resource.data.description}</p>
+				</header>
+				<Content />
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
