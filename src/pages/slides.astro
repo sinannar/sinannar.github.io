@@ -1,0 +1,94 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+
+const slides = (await getCollection('slides')).sort(
+	(a, b) =>
+		(a.data.kind === 'template' ? 0 : 1) - (b.data.kind === 'template' ? 0 : 1) ||
+		b.data.year - a.data.year ||
+		(a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
+		a.data.title.localeCompare(b.data.title),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`Slides | ${SITE_TITLE}`}
+			description="Interactive slide decks by Sinan Nar: conference recaps and the presentation template behind them."
+		/>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="section">
+				<p class="eyebrow">~/slides $ ls -1</p>
+				<h1>Slides</h1>
+				<p class="muted">Interactive decks from conference recaps and talks, plus the template I build them with.</p>
+				<ul class="slides">
+					{slides.map((deck) => (
+						<li>
+							<article class="terminal slide-card">
+								<div class="terminal-bar">
+									<span>{deck.data.event}</span>
+									<span class="chip">{deck.data.kind === 'template' ? 'template' : deck.data.year}</span>
+								</div>
+								<div class="terminal-body">
+									<h2>
+										<a href={deck.data.href} target="_blank" rel="noopener noreferrer">{deck.data.title}</a>
+									</h2>
+									<p class="muted">{deck.data.description}</p>
+									<ul class="tags" aria-label="Topics">
+										{deck.data.tags.map((tag) => <li class="chip">{tag}</li>)}
+									</ul>
+									<p class="links">
+										<a class="mono" href={deck.data.href} target="_blank" rel="noopener noreferrer">view slides →</a>
+										{deck.data.repo && (
+											<a class="mono" href={deck.data.repo} target="_blank" rel="noopener noreferrer">source →</a>
+										)}
+									</p>
+								</div>
+							</article>
+						</li>
+					))}
+				</ul>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.slides {
+		list-style: none;
+		padding: 0;
+		margin: 2rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+	.slides > li { margin: 0; min-width: 0; }
+	.slide-card { height: 100%; }
+	.terminal-bar { justify-content: space-between; flex-wrap: wrap; }
+	h2 { font-size: 1.3rem; }
+	.tags {
+		list-style: none;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.25rem;
+		margin-bottom: 0;
+	}
+	@media (max-width: 720px) {
+		.slides { grid-template-columns: 1fr; }
+	}
+</style>

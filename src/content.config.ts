@@ -42,4 +42,19 @@ const workshops = defineCollection({
 	}),
 });
 
-export const collections = { blog, opensource, workshops };
+const slides = defineCollection({
+	loader: glob({ base: './src/content/slides', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		event: z.string(),
+		year: z.number().int(),
+		kind: z.enum(['template', 'recap']),
+		href: z.string().url(),
+		repo: z.string().url().optional(),
+		tags: z.array(z.string()).default([]),
+		order: z.number().optional(),
+	}),
+});
+
+export const collections = { blog, opensource, workshops, slides };
