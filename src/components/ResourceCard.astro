@@ -44,7 +44,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 			<p class="muted">{description}</p>
 			<div class="chip-row">
 				<ul class="types" aria-label="Resource types">
-					{types.map((type) => <li class="chip">{type}</li>)}
+					{types.map((type) => <li class={`chip type type-${type}`}>{type}</li>)}
 				</ul>
 				<ul class="tags" aria-label="Topics">
 					{tags.map((tag) => <li class="chip">{tag}</li>)}
@@ -133,6 +133,36 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 	}
 	.types > li,
 	.tags > li { margin: 0; }
+	.type {
+		--type-color: var(--accent);
+		gap: 0.4rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--type-color);
+		background: color-mix(in srgb, var(--type-color) 12%, transparent);
+		border-color: color-mix(in srgb, var(--type-color) 45%, transparent);
+	}
+	.type::before {
+		content: '';
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: var(--type-color);
+	}
+	.type-workshop { --type-color: #ea580c; }
+	.type-slides { --type-color: #2563eb; }
+	.type-recap { --type-color: #9333ea; }
+	.type-template { --type-color: #059669; }
+	:global(:root[data-theme='dark']) .type-workshop,
+	:global(:root[data-theme='matrix']) .type-workshop { --type-color: #fb923c; }
+	:global(:root[data-theme='dark']) .type-slides,
+	:global(:root[data-theme='matrix']) .type-slides { --type-color: #60a5fa; }
+	:global(:root[data-theme='dark']) .type-recap,
+	:global(:root[data-theme='matrix']) .type-recap { --type-color: #c084fc; }
+	:global(:root[data-theme='dark']) .type-template,
+	:global(:root[data-theme='matrix']) .type-template { --type-color: #34d399; }
 	.links {
 		display: flex;
 		flex-wrap: wrap;
