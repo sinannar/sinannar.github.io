@@ -6,6 +6,7 @@ year: 2026
 kind: "recap"
 href: "https://sinannar.github.io/ghuniverse26/"
 repo: "https://github.com/sinannar/ghuniverse26"
+preview: "/slides/ghuniverse26.jpg"
 tags: ["GitHub", "Copilot"]
 order: 3
 ---

@@ -6,6 +6,7 @@ year: 2026
 kind: "recap"
 href: "https://sinannar.github.io/ignite26/"
 repo: "https://github.com/sinannar/ignite26"
+preview: "/slides/ignite26.jpg"
 tags: ["Microsoft", "Azure", "AI"]
 order: 2
 ---

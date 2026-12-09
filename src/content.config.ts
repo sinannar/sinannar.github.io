@@ -52,6 +52,7 @@ const slides = defineCollection({
 		kind: z.enum(['template', 'recap']),
 		href: z.string().url(),
 		repo: z.string().url().optional(),
+		preview: z.string().optional(),
 		tags: z.array(z.string()).default([]),
 		order: z.number().optional(),
 	}),

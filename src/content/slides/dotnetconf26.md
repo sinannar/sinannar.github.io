@@ -6,6 +6,7 @@ year: 2026
 kind: "recap"
 href: "https://sinannar.github.io/dotnetconf26/"
 repo: "https://github.com/sinannar/dotnetconf26"
+preview: "/slides/dotnetconf26.jpg"
 tags: [".NET", "C#", "Aspire"]
 order: 1
 ---

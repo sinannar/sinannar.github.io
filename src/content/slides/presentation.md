@@ -6,6 +6,7 @@ year: 2026
 kind: "template"
 href: "https://sinannar.github.io/presentation/"
 repo: "https://github.com/sinannar/presentation"
+preview: "/slides/presentation.jpg"
 tags: ["Template", "Astro", "Slides"]
 order: 0
 ---
