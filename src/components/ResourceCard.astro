@@ -16,7 +16,6 @@ const displayUrl = (() => {
 	const parsed = new URL(url);
 	return `${parsed.host}${parsed.pathname}`.replace(/\/$/, '');
 })();
-const eventLabel = event.includes(String(year)) ? event : `${event} ${year}`;
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
@@ -29,9 +28,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 				<span class="terminal-dot green"></span>
 			</span>
 			<span class="address">{displayUrl}</span>
-			<ul class="types" aria-label="Resource types">
-				{types.map((type) => <li class="chip">{type}</li>)}
-			</ul>
+			<span class="chip">{year}</span>
 		</div>
 		{preview && (
 			<a class="preview" href={url} {...external} tabindex="-1" aria-hidden="true">
@@ -40,14 +37,19 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 			</a>
 		)}
 		<div class="terminal-body">
-			<p class="event eyebrow">{eventLabel}</p>
+			<p class="event eyebrow">{event}</p>
 			<h3>
 				<a href={titleHref} {...(detailHref ? {} : external)}>{title}</a>
 			</h3>
 			<p class="muted">{description}</p>
-			<ul class="tags" aria-label="Topics">
-				{tags.map((tag) => <li class="chip">{tag}</li>)}
-			</ul>
+			<div class="chip-row">
+				<ul class="types" aria-label="Resource types">
+					{types.map((type) => <li class="chip">{type}</li>)}
+				</ul>
+				<ul class="tags" aria-label="Topics">
+					{tags.map((tag) => <li class="chip">{tag}</li>)}
+				</ul>
+			</div>
 			<p class="links">
 				{detailHref && <a class="mono" href={detailHref}>view {isWorkshop ? 'workshop' : 'details'} →</a>}
 				{links.map((link) => (
@@ -68,10 +70,10 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 	}
 	.resource-card:hover { transform: translateY(-3px); border-color: var(--accent); }
 	.resource-card .terminal-body { flex: 1; display: flex; flex-direction: column; }
-	.terminal-bar { flex-wrap: wrap; row-gap: 0.4rem; }
+	.terminal-bar { flex-wrap: nowrap; }
 	.terminal-dots { margin-right: 0.25rem; flex-shrink: 0; }
 	.address {
-		flex: 1 1 10rem;
+		flex: 1;
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -113,22 +115,24 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 	.resource-card:hover .preview img { transform: scale(1.04); }
 	.resource-card:hover .preview-cta { opacity: 1; transform: none; }
 	.event { margin: 0 0 0.35rem; }
-	.types {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-	}
 	h3 { font-size: 1.3rem; margin-top: 0; }
+	.chip-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		margin-bottom: 1rem;
+	}
+	.types,
 	.tags {
-		list-style: none;
-		padding: 0;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
 	}
+	.types > li,
+	.tags > li { margin: 0; }
 	.links {
 		display: flex;
 		flex-wrap: wrap;
